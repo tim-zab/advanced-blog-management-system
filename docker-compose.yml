@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:15
+    container_name: abmsdb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: abmsdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - abms-network
+
+  api:
+    build: .
+    container_name: abms-api
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/abms?sslmode=disable
+      JWT_SECRET: your-secret-key
+      ADDR: :8080
+    depends_on:
+      - db
+    networks:
+      - abms-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  abms-network:
+    driver: bridge
