@@ -25,7 +25,7 @@ func NewUserService(userRepo repository.UserRepository, jwtManager *auth.JWTMana
 func (s *UserService) Register(ctx context.Context, req *model.UserCreateRequest) (*model.TokenResponse, error) {
 	// 1. Валидация входных данных
 	if err := req.Validate(); err != nil {
-		return nil, err
+		return nil, apperrors.ValidationError{Err: err}
 	}
 
 	// 2. Проверка уникальности email
@@ -81,7 +81,7 @@ func (s *UserService) Register(ctx context.Context, req *model.UserCreateRequest
 func (s *UserService) Login(ctx context.Context, req *model.UserLoginRequest) (*model.TokenResponse, error) {
 	// 1. Валидация входных данных
 	if err := req.Validate(); err != nil {
-		return nil, err
+		return nil, apperrors.ValidationError{Err: err}
 	}
 
 	// 2. Поиск пользователя по email

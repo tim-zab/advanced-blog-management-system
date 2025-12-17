@@ -61,10 +61,10 @@ func (s *CommentService) CreateComment(ctx context.Context, req *model.CommentCr
 
 	content := strings.TrimSpace(req.Content)
 	if content == "" {
-		return nil, fmt.Errorf("content cannot be empty")
+		return nil, apperrors.ValidationError{Err: fmt.Errorf("content cannot be empty")}
 	}
 	if len(content) > 1000 {
-		return nil, fmt.Errorf("content exceeds 1000 characters")
+		return nil, apperrors.ValidationError{Err: fmt.Errorf("content exceeds 1000 characters")}
 	}
 
 	comment := &model.Comment{
@@ -117,10 +117,10 @@ func (s *CommentService) GetCommentsByPostID(ctx context.Context, postID int, pa
 func (s *CommentService) UpdateComment(ctx context.Context, id int, req *model.CommentUpdateRequest, authorID int) (*model.Comment, error) {
 	content := strings.TrimSpace(req.Content)
 	if content == "" {
-		return nil, fmt.Errorf("content cannot be empty")
+		return nil, apperrors.ValidationError{Err: fmt.Errorf("content cannot be empty")}
 	}
 	if len(content) > 1000 {
-		return nil, fmt.Errorf("content exceeds 1000 characters")
+		return nil, apperrors.ValidationError{Err: fmt.Errorf("content exceeds 1000 characters")}
 	}
 
 	comment, err := s.repo.GetByID(ctx, id)

@@ -27,17 +27,18 @@ swagger доступен на `http://localhost:8080/swagger/index.html`
 Для этого задайте свои параметры в прилагаемом .env_example и переименуйте его в .env .
 
 ## Доступные эндпоинты
-
-- POST	/api/register	- Регистрация пользователя
-- POST	/api/login	- Авторизация	
-- GET	/api/health	- Проверка работоспособности API 
-- GET	/api/posts	- Получить все посты (кешируется)
-- GET	/api/posts/{id}	- Получить пост по ID	(кешируется)
-- GET	/api/posts/{postId}/comments	- Получить комментарии к посту	(кешируется)
-- POST	/api/posts	- Создать пост	
-- PUT	/api/posts/{id}	- Обновить пост	
-- DELETE	/api/posts/{id}	- Удалить пост	
-- POST	/api/posts/{postId}/comments	- Добавить комментарий	
+```
+- POST		/api/register					- Регистрация пользователя
+- POST		/api/login						- Авторизация	
+- GET		/api/health						- Проверка работоспособности API 
+- GET		/api/posts						- Получить все посты (кешируется)
+- GET		/api/posts/{id}					- Получить пост по ID	(кешируется)
+- GET		/api/posts/{postId}/comments	- Получить комментарии к посту	(кешируется)
+- POST		/api/posts						- Создать пост	
+- PUT		/api/posts/{id}					- Обновить пост	
+- DELETE	/api/posts/{id}					- Удалить пост	
+- POST		/api/posts/{postId}/comments	- Добавить комментарий	
+```
 
 ## Планировщик отложенных публикаций
 Система поддерживает создание постов с отложенной публикацией. При создании поста можно указать время публикации в будущем - и пост будет автоматически опубликован в указанное время.
@@ -86,7 +87,6 @@ swagger доступен на `http://localhost:8080/swagger/index.html`
 Пример ответа (HTTP/1.1 201 Created):
 `{"id":1,"title":"Тестовый пост","content":"Тестовый пост в блоге","author_id":1,"status":"published","created_at":"2025-12-10T10:17:23.9918739+03:00","updated_at":"2025-12-10T10:17:23.9918739+03:00"}`
 
-
 #### 4. Создание поста с отложенной публикацией
 `curl -v POST http://localhost:8080/api/posts -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJ1c2VybmFtZSI6InRlc3R1c2VyIiwiaXNzIjoiYmxvZy1hcGkiLCJzdWIiOiJ1c2VyIiwiZXhwIjoxNzY1NDM3Mjk2LCJuYmYiOjE3NjUzNTA4OTYsImlhdCI6MTc2NTM1MDg5Nn0.SqUjS-M27HBG6N5JSphy9yFmmQf6MDEg13-JeM8EbLc" -H "Content-Type: application/json" -d "{\"title\":\"Отложенный пост\", \"content\": \"Этот пост будет опубликован к 13:00\",\"publish_at\": \"2025-12-10T13:00:01Z\"}"`
  
@@ -130,7 +130,7 @@ IP клиента
 
 ## Архитектура приложения 
 В проекте использована следующая архитектура:
-
+```
 advanced-blog-management-system/
 ├── cmd/api/ # Точка входа приложения
 │ └── main.go
@@ -152,6 +152,7 @@ advanced-blog-management-system/
 ├── .env.example # Пример конфигурации
 ├── go.mod
 └── README.md
+```
 
 ## Docker
 API: golang:1.24-alpine → компиляция → alpine:latest
@@ -184,12 +185,12 @@ API: golang:1.24-alpine → компиляция → alpine:latest
 ## Тесты 
 
 - Приложение покрыто тестами: 
-1. cmd/api (cached):    18.6% of statements
-2. internal/handler:    92.8% of statements
+1. cmd/api (cached):    18.8% of statements
+2. internal/handler:    89.8% of statements
 3. internal/middleware: 51.9% of statements
 4. internal/model:      100.0% of statements       
 5. internal/repository: 62.2% of statements
-6. internal/service:    76.1% of statements
+6. internal/service:    77.5% of statements
 7. pkg/auth:            92.0% of statements
 8. pkg/database:        92.4% of statements
 

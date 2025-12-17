@@ -22,6 +22,9 @@ WORKDIR /root/
 # Копируем бинарник из сборочного этапа
 COPY --from=builder /app/main .
 
+# Копируем папку миграций (без секретов)
+COPY --from=builder /app/migrations ./migrations
+
 # Права на выполнение
 RUN chmod +x main
 

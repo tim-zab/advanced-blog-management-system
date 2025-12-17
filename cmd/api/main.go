@@ -8,6 +8,7 @@ import (
 	"advanced-blog-management-system/pkg/auth"
 	"advanced-blog-management-system/pkg/database"
 	"context"
+	"errors"
 	"log"
 	"net/http"
 	"os"
@@ -103,6 +104,7 @@ func main() {
 	authHandler := handler.NewAuthHandler(userService)
 	postHandler := handler.NewPostHandler(postService)
 	commentHandler := handler.NewCommentHandler(commentService)
+	healthHandler := handler.NewHealthHandler() // Добавлено: инициализация health handler
 
 	// Middleware
 	loggingMiddleware := middleware.NewLoggingMiddleware(log.New(os.Stdout, "", log.LstdFlags))
@@ -122,11 +124,7 @@ func main() {
 	// Публичные эндпоинты
 	router.Post("/api/register", authHandler.Register)
 	router.Post("/api/login", authHandler.Login)
-	router.Get("/api/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
-	})
+	router.Get("/api/health", healthHandler.Health)
 
 	apiRouter := chi.NewRouter()
 
@@ -200,22 +198,22 @@ func findProjectRoot() (string, error) {
 
 	// Проверяем текущую директорию
 	if _, err := os.Stat(filepath.Join(currentDir, ".env")); err == nil {
-		return currentDir, nil
+		return filepath.Clean(currentDir), nil
 	}
 
-	// Проверяем директорию на два уровня выше (т.к. в структуре проекта этот файл: корень/cmd/api/)
-	twoLevelsUp := filepath.Join(currentDir, "..", "..")
-	if _, err := os.Stat(filepath.Join(twoLevelsUp, ".env")); err == nil {
-		return filepath.Clean(twoLevelsUp), nil
-	}
-
-	// Проверяем директорию на один уровень выше
+	// Проверяем директорию на один уровень выше (родитель)
 	oneLevelUp := filepath.Join(currentDir, "..")
 	if _, err := os.Stat(filepath.Join(oneLevelUp, ".env")); err == nil {
 		return filepath.Clean(oneLevelUp), nil
 	}
 
-	return "", os.ErrNotExist
+	// Проверяем директорию на два уровня выше (дедушка)
+	twoLevelsUp := filepath.Join(currentDir, "..", "..")
+	if _, err := os.Stat(filepath.Join(twoLevelsUp, ".env")); err == nil {
+		return filepath.Clean(twoLevelsUp), nil
+	}
+
+	return "", errors.New("project root not found: .env file not found")
 }
 
 // Config — конфигурация приложения

@@ -23,7 +23,7 @@ func NewPostService(postRepo repository.PostRepository, userRepo repository.User
 
 func (s *PostService) Create(ctx context.Context, userID int, req *model.PostCreateRequest) (*model.Post, error) {
 	if err := req.Validate(); err != nil {
-		return nil, err
+		return nil, apperrors.ValidationError{Err: err}
 	}
 
 	// Определяем статус поста
@@ -105,7 +105,7 @@ func (s *PostService) GetAll(ctx context.Context, limit, offset int) ([]*model.P
 
 func (s *PostService) Update(ctx context.Context, id int, userID int, req *model.PostUpdateRequest) (*model.Post, error) {
 	if err := req.Validate(); err != nil {
-		return nil, err
+		return nil, apperrors.ValidationError{Err: err}
 	}
 
 	post, err := s.postRepo.GetByID(ctx, id)

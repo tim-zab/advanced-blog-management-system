@@ -123,6 +123,23 @@ info:
   title: Advanced Blog Management System API
   version: "1.0"
 paths:
+  /api/health:
+    get:
+      consumes:
+      - application/json
+      description: Get the health status of the application
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - health
   /login:
     post:
       consumes:
@@ -515,7 +532,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: Register a new user with username, email, and password
+      description: Register a new user with username, email and password
       parameters:
       - description: User registration data
         in: body

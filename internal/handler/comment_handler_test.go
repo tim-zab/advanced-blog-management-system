@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -169,11 +170,13 @@ func TestCommentHandler_Create(t *testing.T) {
 				ctx := context.WithValue(r.Context(), middleware.UserIDKey, userID)
 				*r = *r.WithContext(ctx)
 			},
-			mockSetup:      func() {},
+			mockSetup: func() {
+				mockService.On("Create", mock.Anything, userID, postID, "").Return(nil, apperrors.ValidationError{Err: fmt.Errorf("content cannot be empty")}).Once()
+			},
 			expectedStatus: http.StatusBadRequest,
 			expectedBody: map[string]interface{}{
 				"error":   "Bad Request",
-				"message": "Content is required",
+				"message": "content cannot be empty",
 			},
 		},
 		{
@@ -187,11 +190,14 @@ func TestCommentHandler_Create(t *testing.T) {
 				ctx := context.WithValue(r.Context(), middleware.UserIDKey, userID)
 				*r = *r.WithContext(ctx)
 			},
-			mockSetup:      func() {},
+			mockSetup: func() {
+				longContent := string(make([]byte, 1001))
+				mockService.On("Create", mock.Anything, userID, postID, longContent).Return(nil, apperrors.ValidationError{Err: fmt.Errorf("content exceeds 1000 characters")}).Once()
+			},
 			expectedStatus: http.StatusBadRequest,
 			expectedBody: map[string]interface{}{
 				"error":   "Bad Request",
-				"message": "Content exceeds maximum length of 1000 characters",
+				"message": "content exceeds 1000 characters",
 			},
 		},
 		{

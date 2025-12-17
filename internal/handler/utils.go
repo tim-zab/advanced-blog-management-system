@@ -25,6 +25,11 @@ func WriteError(w http.ResponseWriter, message string, statusCode int) {
 
 // HandleServiceError обрабатывает ошибки сервиса и отправляет соответствующий ответ
 func HandleServiceError(w http.ResponseWriter, err error) {
+	var valErr apperrors.ValidationError
+	if errors.As(err, &valErr) {
+		WriteError(w, valErr.Error(), http.StatusBadRequest)
+		return
+	}
 	switch {
 	case errors.Is(err, apperrors.ErrUserAlreadyExists):
 		WriteError(w, "User already exists", http.StatusConflict)

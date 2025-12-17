@@ -6,6 +6,7 @@ import (
 	"advanced-blog-management-system/internal/model"
 	"advanced-blog-management-system/internal/service"
 	"encoding/json"
+	"errors"
 	"net/http"
 )
 
@@ -47,6 +48,11 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	tokenResp, err := h.userService.Register(r.Context(), &req)
 	if err != nil {
+		var valErr apperrors.ValidationError
+		if errors.As(err, &valErr) {
+			h.respondWithError(w, valErr.Error(), http.StatusBadRequest)
+			return
+		}
 		switch err {
 		case apperrors.ErrUserAlreadyExists:
 			h.respondWithError(w, "User already exists", http.StatusConflict)
@@ -85,6 +91,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	tokenResp, err := h.userService.Login(r.Context(), &req)
 	if err != nil {
+		var valErr apperrors.ValidationError
+		if errors.As(err, &valErr) {
+			h.respondWithError(w, valErr.Error(), http.StatusBadRequest)
+			return
+		}
 		switch err {
 		case apperrors.ErrInvalidCredentials:
 			h.respondWithError(w, "Invalid email or password", http.StatusUnauthorized)

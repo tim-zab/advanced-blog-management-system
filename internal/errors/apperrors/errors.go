@@ -12,3 +12,16 @@ var (
 	ErrCommentNotFound    = errors.New("comment not found")
 	ErrInvalidPostID      = errors.New("invalid post ID")
 )
+
+// ValidationError представляет ошибку валидации (например, от validator/v10 или ручных проверок)
+type ValidationError struct {
+	Err error
+}
+
+func (e ValidationError) Error() string {
+	return e.Err.Error()
+}
+
+func (e ValidationError) Unwrap() error {
+	return e.Err
+}

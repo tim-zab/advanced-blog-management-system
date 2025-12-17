@@ -62,15 +62,6 @@ func (h *CommentHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Content == "" {
-		WriteError(w, "Content is required", http.StatusBadRequest)
-		return
-	}
-	if len(req.Content) > 1000 {
-		WriteError(w, "Content exceeds maximum length of 1000 characters", http.StatusBadRequest)
-		return
-	}
-
 	comment, err := h.commentService.Create(r.Context(), userID, postID, req.Content)
 	if err != nil {
 		HandleServiceError(w, err)
